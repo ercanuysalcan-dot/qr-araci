@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Şifreli fotoğraf QR</title>
+<meta name="robots" content="noindex"><meta name="x" content="Bir fotoğrafı şifreyle kilitleyip tek dosyalık bir sayfaya dönüştüren ve o sayfanın linki için QR kod üreten araç. Fotoğraf telefonda şifrelenir, şifreyi bilmeyen göremez. Sayfa GitHub Pages'e yüklenir, QR okutulunca şifre sorulur. Private photo QR, password protected image page.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#140a10);--ink:light-dark(#1d0d16,#f7eaf0);--mut:light-dark(#6b5862,#b9a3ae);--line:light-dark(#ead9e1,#3a2530);--card:light-dark(#fbf4f7,#1f1219);--pl:#2b0f1f;--pk:#ff4d7a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--pk);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--pl);color:#fff3f6;padding:28px 16px 30px}
+header div{max-width:760px;margin:0 auto}
+h1{font-size:clamp(30px,6vw,46px);line-height:1.05;margin:0 0 8px;font-weight:800}
+h1 span{color:var(--pk)}
+header p{margin:0;color:#f0c9d6;max-width:60ch}
+.flow{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.flow b{background:#ffffff14;border:1px solid #ffffff26;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700}
+</style>
+<header><div>
+<h1>Şifreli fotoğraf <span>♥</span> QR</h1>
+<p>Fotoğrafınız bu telefonda kilitlenir. QR'ı okutan kişi şifreyi bilmiyorsa fotoğrafı göremez, sadece anlamsız veri görür.</p>
+<div class="flow"><b>1 · Fotoğraf + şifre</b><b>2 · Dosyayı indir</b><b>3 · GitHub'a yükle</b><b>4 · QR'ı al</b></div>
+</div></header>
+
+<style>
+main{max-width:760px;margin:0 auto;padding:22px 16px 48px;display:grid;gap:18px}
+section{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--card);display:grid;gap:12px}
+h2{margin:0;font-size:20px;display:flex;gap:10px;align-items:center}
+h2 i{font-style:normal;background:var(--pk);color:#fff;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15px;flex:none}
+label{display:grid;gap:4px;font-weight:700;font-size:14px}
+input[type=text],input[type=password],input[type=url],textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);min-height:44px}
+textarea{min-height:76px;resize:vertical}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:14px;display:flex;gap:14px;align-items:center;cursor:pointer;background:var(--bg)}
+.drop img{width:84px;height:84px;object-fit:cover;border-radius:10px;display:none}
+.b{min-height:46px;padding:0 18px;border-radius:12px;border:0;background:var(--pk);color:#fff;font-weight:800;cursor:pointer}
+.b.alt{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.b:disabled{opacity:.45;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.msg{margin:0;font-weight:700;font-size:14px;min-height:1.2em}
+.err{color:#d12b20}.ok{color:#108a4a}
+.note{margin:0;font-size:14px;color:var(--mut)}
+ol{margin:0;padding-inline-start:22px;display:grid;gap:8px}
+ol code{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
+.test{display:none;gap:10px;text-align:center}
+.test img{max-width:100%;border-radius:12px}
+.qrbox{display:grid;place-items:center;gap:10px}
+#qr{width:100%;max-width:340px;aspect-ratio:1;background:#fff;border-radius:12px;display:none;box-shadow:0 6px 24px #0002}
+.show{display:block!important}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+</style>
+<main>
+<section>
+<h2><i>1</i>Fotoğraf, not ve şifre</h2>
+<label class="drop" for="file"><img id="th" alt="Seçilen fotoğraf"><span id="ft">Fotoğrafını seç</span></label>
+<input type="file" id="file" accept="image/*" hidden>
+<label>Kilit ekranındaki başlık (şifresiz görünür)
+<input type="text" id="ttl" value="Sana özel bir sürprizim var"></label>
+<label>Fotoğrafın altındaki not (şifreyle birlikte kilitlenir)
+<textarea id="nt">Seni seviyorum ♥</textarea></label>
+<div class="grid2">
+<label>Şifre<input type="password" id="pw" autocomplete="new-password"></label>
+<label>Şifre tekrar<input type="password" id="pw2" autocomplete="new-password"></label>
+</div>
+<p class="note">Şifreyi eşine sözlü söyle, QR'la birlikte yazma. Unutursan fotoğraf hiçbir şekilde açılmaz.</p>
+<div class="btns"><button class="b" id="mk" type="button">Kilitli sayfayı oluştur</button></div>
+<p class="msg" id="m1"></p>
+</section>
+
+<section>
+<h2><i>2</i>Dosyayı al</h2>
+<p class="note">Oluşan dosyanın adı <b>index.html</b>. İçindeki fotoğraf şifreli.</p>
+<div class="btns">
+<button class="b" id="dl" type="button" disabled>index.html indir</button>
+<button class="b alt" id="cp" type="button" disabled>Kodu kopyala</button>
+<button class="b alt" id="ts" type="button" disabled>Şifreyle dene</button>
+</div>
+<p class="msg" id="m2"></p>
+<div class="test" id="tbox"><img id="timg" alt="Çözülen fotoğraf"><p id="tnote"></p></div>
+</section>
+
+<section>
+<h2><i>3</i>GitHub Pages'e yükle</h2>
+<ol>
+<li>GitHub'da yeni repo aç, ad olarak tahmin edilmesi zor bir şey ver: ör. <code>a7k-hediye</code>.</li>
+<li><b>Add file → Upload files</b> ile index.html'i yükle (ya da <b>Create new file</b>, adı <code>index.html</code>, kopyaladığın kodu yapıştır) → <b>Commit</b>.</li>
+<li><b>Settings → Pages</b> → Branch: <code>main</code> → <b>Save</b>.</li>
+<li>1–2 dakika sonra link çıkar: <code>https://kullaniciadin.github.io/a7k-hediye/</code></li>
+</ol>
+<p class="note">Repo açık olsa bile içinde sadece şifreli veri var; fotoğraf görünmez.</p>
+</section>
+
+<section>
+<h2><i>4</i>QR kodu oluştur</h2>
+<label>GitHub Pages linki
+<input type="url" id="url" placeholder="https://kullaniciadin.github.io/a7k-hediye/" inputmode="url"></label>
+<div class="qrbox">
+<img id="qr" alt="Sayfanın QR kodu">
+<div class="btns"><button class="b" id="qdl" type="button" disabled>QR'ı indir</button></div>
+<p class="note">İndirme açılmazsa QR'a basılı tut → “Resmi kaydet”. Göndermeden önce kendin okutup şifreyi dene.</p>
+</div>
+<p class="msg" id="m4"></p>
+</section>
+</main>
+
+<canvas id="cv" hidden></canvas>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const ITER=250000;
+let photo=null,pageHtml='',payload=null,qrBlob=null,dl=null;
+
+const save=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);};
+
+const say=(id,t,c)=>{const e=$(id);e.textContent=t;e.className='msg'+(c?' '+c:'');};
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s);};
+const unb=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+
+async function key(pw,salt,use){
+  const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:ITER,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,[use]);
+}
+
+$('file').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  const u=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{
+    const M=1400,r=Math.min(1,M/Math.max(im.width,im.height));
+    const c=$('cv');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    photo=c.toDataURL('image/jpeg',0.85);
+    $('th').src=u;$('th').style.display='block';$('ft').textContent=f.name+' · '+Math.round(photo.length*0.75/1024)+' KB';
+  };
+  im.onerror=()=>say('m1','Bu fotoğraf açılamadı, başka bir tane dene.','err');
+  im.src=u;
+});
+
+$('mk').addEventListener('click',async()=>{
+  if(!photo)return say('m1','Önce bir fotoğraf seç.','err');
+  const pw=$('pw').value;
+  if(pw.length<6)return say('m1','Şifre en az 6 karakter olsun.','err');
+  if(pw!==$('pw2').value)return say('m1','Şifreler aynı değil.','err');
+  say('m1','Kilitleniyor…');
+  try{
+    const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+    const k=await key(pw,salt,'encrypt');
+    const data=new TextEncoder().encode(JSON.stringify({img:photo,note:$('nt').value}));
+    const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,data));
+    payload={s:b64(salt),v:b64(iv),c:b64(ct),n:ITER};
+    pageHtml=build(payload,$('ttl').value||'Sana özel');
+    ['dl','cp','ts'].forEach(id=>$(id).disabled=false);
+    say('m1','Hazır. Fotoğraf şifreyle kilitlendi ('+Math.round(pageHtml.length/1024)+' KB).','ok');
+  }catch(e){say('m1','Kilitlenemedi: '+e.message,'err');}
+});
+
+function build(d,title){
+  const js=[
+"const D="+JSON.stringify(d)+";",
+"const b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));",
+"const g=i=>document.getElementById(i);",
+"g('f').onsubmit=async e=>{e.preventDefault();const E=g('e');E.textContent='Açılıyor…';",
+"try{const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(g('p').value),'PBKDF2',false,['deriveKey']);",
+"const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b(D.s),iterations:D.n,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['decrypt']);",
+"const o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b(D.v)},k,b(D.c))));",
+"g('i').src=o.img;g('n').textContent=o.note||'';g('lock').hidden=true;g('show').hidden=false;",
+"}catch(x){E.textContent='Şifre yanlış, tekrar dene.';}};"
+  ].join('\n');
+  return '<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>♥</title><style>'+
+  'body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,#4a1733,#2b0f1f 70%);color:#fff3f6;font:17px/1.5 Georgia,serif;padding:20px;box-sizing:border-box}'+
+  '.c{width:100%;max-width:480px;text-align:center}.h{font-size:72px;line-height:1;color:#ff4d7a;animation:p 1.4s ease-in-out infinite}@keyframes p{50%{transform:scale(1.12)}}'+
+  'h1{font-weight:400;font-size:28px;margin:12px 0 20px}input,button{width:100%;box-sizing:border-box;font:inherit;font-size:18px;padding:14px;border-radius:14px;border:0;margin-bottom:12px}'+
+  'input{text-align:center}button{background:#ff4d7a;color:#fff;cursor:pointer}#e{color:#ffb3c4;min-height:1.5em}'+
+  'img{width:100%;border-radius:16px;box-shadow:0 12px 40px #0009;display:block}#n{margin-top:18px;font-size:22px;white-space:pre-wrap}[hidden]{display:none!important}'+
+  '@media (prefers-reduced-motion:reduce){.h{animation:none}}</style></head><body>'+
+  '<div class="c" id="lock"><div class="h">♥</div><h1>'+esc(title)+'</h1><form id="f"><input id="p" type="password" placeholder="Şifre" autocomplete="off"><button>Aç</button></form><p id="e"></p></div>'+
+  '<div class="c" id="show" hidden><img id="i" alt="♥"><p id="n"></p></div><script>'+js+'<\/script></body></html>';
+}
+
+$('dl').addEventListener('click',async()=>{
+  save(new Blob([pageHtml],{type:'text/html'}),'index.html');say('m2','İndirildi: index.html (İndirilenler klasörü)','ok');
+});
+$('cp').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(pageHtml);say('m2','Kod kopyalandı. GitHub\'da index.html olarak yapıştır.','ok');}
+  catch(e){say('m2','Kopyalanamadı.','err');}
+});
+$('ts').addEventListener('click',async()=>{
+  const pw=$('pw').value;say('m2','Çözülüyor…');
+  try{
+    const k=await key(pw,unb(payload.s),'decrypt');
+    const o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb(payload.v)},k,unb(payload.c))));
+    $('timg').src=o.img;$('tnote').textContent=o.note;$('tbox').classList.add('show');
+    say('m2','Şifre doğru açıyor. Eşin de aynen böyle görecek.','ok');
+  }catch(e){say('m2','Çözülemedi.','err');}
+});
+
+function drawQR(){
+  const u=$('url').value.trim();
+  if(!u){$('qr').classList.remove('show');$('qdl').disabled=true;return say('m4','');}
+  if(!/^https:\/\/\S+\.\S+/.test(u))return say('m4','Link https:// ile başlamalı.','err');
+  if(typeof qrcode!=='function')return say('m4','QR kütüphanesi yüklenemedi.','err');
+  const q=qrcode(0,'H');q.addData(u);q.make();
+  const n=q.getModuleCount(),S=1024,m=S/(n+8),off=4*m,c=$('cv'),x=c.getContext('2d');
+  c.width=c.height=S;x.fillStyle='#fff';x.fillRect(0,0,S,S);
+  let h=Math.round(n*0.2);if(h%2!==n%2)h++;const h0=(n-h)/2;
+  x.fillStyle='#2b0f1f';
+  for(let r=0;r<n;r++)for(let k=0;k<n;k++){
+    if(!q.isDark(r,k)||(r>=h0&&r<h0+h&&k>=h0&&k<h0+h))continue;
+    x.fillRect(off+k*m,off+r*m,m+.5,m+.5);
+  }
+  const cx=S/2,cy=S/2,s=h*m*0.36;
+  x.fillStyle='#ff4d7a';x.beginPath();
+  x.moveTo(cx,cy+s*0.9);
+  x.bezierCurveTo(cx-s*1.6,cy-s*0.1,cx-s*0.8,cy-s*1.3,cx,cy-s*0.45);
+  x.bezierCurveTo(cx+s*0.8,cy-s*1.3,cx+s*1.6,cy-s*0.1,cx,cy+s*0.9);x.fill();
+  c.toBlob(b=>{qrBlob=b;const o=$('qr');if(o.dataset.u)URL.revokeObjectURL(o.dataset.u);o.dataset.u=URL.createObjectURL(b);o.src=o.dataset.u;o.classList.add('show');$('qdl').disabled=false;},'image/png');
+  say('m4','QR hazır.','ok');
+}
+let t;$('url').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(drawQR,200);});
+$('qdl').addEventListener('click',async()=>{
+  if(qrBlob){save(qrBlob,'qr-hediye.png');say('m4','İndirildi.','ok');}
+});
+}
+</script>
+</body>
+</html>
