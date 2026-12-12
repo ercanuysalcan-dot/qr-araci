@@ -185,8 +185,7 @@ function build(d,title){
   'img{width:100%;border-radius:16px;box-shadow:0 12px 40px #0009;display:block}#n{margin-top:18px;font-size:22px;white-space:pre-wrap}[hidden]{display:none!important}'+
   '@media (prefers-reduced-motion:reduce){.h{animation:none}}</style></head><body>'+
   '<div class="c" id="lock"><div class="h">♥</div><h1>'+esc(title)+'</h1><form id="f"><input id="p" type="password" placeholder="Şifre" autocomplete="off"><button>Aç</button></form><p id="e"></p></div>'+
-  '<div class="c" id="show" hidden><img id="i" alt="♥"><p id="n"></p></div><script>'+js+'<\/script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
-</body></html>';
+  '<div class="c" id="show" hidden><img id="i" alt="♥"><p id="n"></p></div><script>'+js+'<\/script></body></html>';
 }
 
 $('dl').addEventListener('click',async()=>{
@@ -234,5 +233,6 @@ $('qdl').addEventListener('click',async()=>{
 });
 }
 </script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>
