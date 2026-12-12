@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Şifreli fotoğraf QR</title>
 <meta name="robots" content="noindex"><meta name="x" content="Bir fotoğrafı şifreyle kilitleyip tek dosyalık bir sayfaya dönüştüren ve o sayfanın linki için QR kod üreten araç. Fotoğraf telefonda şifrelenir, şifreyi bilmeyen göremez. Sayfa GitHub Pages'e yüklenir, QR okutulunca şifre sorulur. Private photo QR, password protected image page.">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#2b0f1f"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#140a10);--ink:light-dark(#1d0d16,#f7eaf0);--mut:light-dark(#6b5862,#b9a3ae);--line:light-dark(#ead9e1,#3a2530);--card:light-dark(#fbf4f7,#1f1219);--pl:#2b0f1f;--pk:#ff4d7a}
@@ -184,7 +185,8 @@ function build(d,title){
   'img{width:100%;border-radius:16px;box-shadow:0 12px 40px #0009;display:block}#n{margin-top:18px;font-size:22px;white-space:pre-wrap}[hidden]{display:none!important}'+
   '@media (prefers-reduced-motion:reduce){.h{animation:none}}</style></head><body>'+
   '<div class="c" id="lock"><div class="h">♥</div><h1>'+esc(title)+'</h1><form id="f"><input id="p" type="password" placeholder="Şifre" autocomplete="off"><button>Aç</button></form><p id="e"></p></div>'+
-  '<div class="c" id="show" hidden><img id="i" alt="♥"><p id="n"></p></div><script>'+js+'<\/script></body></html>';
+  '<div class="c" id="show" hidden><img id="i" alt="♥"><p id="n"></p></div><script>'+js+'<\/script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body></html>';
 }
 
 $('dl').addEventListener('click',async()=>{

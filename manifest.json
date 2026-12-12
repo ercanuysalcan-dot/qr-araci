@@ -1,0 +1,13 @@
+{
+  "name": "Şifreli Fotoğraf QR",
+  "short_name": "Şifreli QR",
+  "start_url": "./hediye-araci.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#2b0f1f",
+  "theme_color": "#2b0f1f",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
